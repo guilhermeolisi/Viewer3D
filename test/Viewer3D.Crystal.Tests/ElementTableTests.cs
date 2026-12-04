@@ -62,4 +62,32 @@ public class ElementTableTests
         Assert.False(ca.IsEstimated);
         Assert.All(ElementTable.All.Where(e => e.Z <= 96), e => Assert.False(e.IsEstimated, e.Symbol));
     }
+
+    // Oraculo: analitico, single-bond covalent radii R1 of Pyykko and Atsumi, Chem. Eur. J. 15 (2009) 186-197, in pm:
+    // Nh 136, Fl 143, Mc 162, Lv 175, Ts 165, Og 157; Fm 167 and Mt 129 for the range that already had them. The csv
+    // keeps three decimals, so the values are exact.
+    [Theory]
+    [InlineData("Fm", 1.67)]
+    [InlineData("Mt", 1.29)]
+    [InlineData("Nh", 1.36)]
+    [InlineData("Fl", 1.43)]
+    [InlineData("Mc", 1.62)]
+    [InlineData("Lv", 1.75)]
+    [InlineData("Ts", 1.65)]
+    [InlineData("Og", 1.57)]
+    public void TransactinideRadii_FollowPyykkoAtsumi(string symbol, double radius)
+    {
+        Assert.True(ElementTable.TryGet(symbol, out ElementInfo e));
+        Assert.Equal(radius, e.Radius, 1e-9);
+    }
+
+    [Fact]
+    public void Estimated_MarksOnlyTheColorsTheJmolSchemeDoesNotList()
+    {
+        // Past Z 96 every radius has a reference, so only the neutral gray (808080) marks an estimate.
+        Rgba gray = ElementTable.All.Single(e => e.Symbol == "Og").Color;
+        Assert.All(ElementTable.All, e => Assert.Equal(e.Color == gray, e.IsEstimated));
+        Assert.True(ElementTable.TryGet("Mt", out ElementInfo mt));
+        Assert.False(mt.IsEstimated);
+    }
 }

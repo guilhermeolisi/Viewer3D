@@ -4,8 +4,8 @@
 #   list get the neutral gray 808080 and are marked estimated.
 # Radius (angstrom): for metals, the metallic radius of pymatgen (periodic_table.json, field 'Metallic radius',
 #   MIT License); for the other elements, and for metals without a metallic radius there, the covalent radius of
-#   Cordero et al., Dalton Trans. (2008) 2832, which stops at Z 96; Z 97 to 118 without a metallic radius take the estimates of gemmi
-#   (include/gemmi/elem.hpp) and are marked estimated.
+#   Cordero et al., Dalton Trans. (2008) 2832, which stops at Z 96; Z 97 to 118 without a metallic radius take the
+#   single-bond covalent radii R1 of Pyykko and Atsumi, Chem. Eur. J. 15 (2009) 186-197.
 # Metal: 1 for metals, 0 for nonmetals, noble gases and metalloids (B, Si, Ge, As, Sb, Te, At).
 Z,Symbol,Color,Radius,Metal,Estimated
 1,H,FFFFFF,0.310,0,0
@@ -107,22 +107,22 @@ Z,Symbol,Color,Radius,Metal,Estimated
 97,Bk,8A4FE3,1.703,1,0
 98,Cf,A136D4,1.860,1,0
 99,Es,B31FD4,1.860,1,0
-100,Fm,B31FBA,1.670,1,1
-101,Md,B30DA6,1.730,1,1
+100,Fm,B31FBA,1.670,1,0
+101,Md,B30DA6,1.730,1,0
 102,No,808080,1.760,1,1
-103,Lr,C70066,1.610,1,1
-104,Rf,CC0059,1.570,1,1
-105,Db,D1004F,1.490,1,1
-106,Sg,D90045,1.430,1,1
-107,Bh,E00038,1.410,1,1
-108,Hs,E6002E,1.340,1,1
-109,Mt,EB0026,1.290,1,1
+103,Lr,C70066,1.610,1,0
+104,Rf,CC0059,1.570,1,0
+105,Db,D1004F,1.490,1,0
+106,Sg,D90045,1.430,1,0
+107,Bh,E00038,1.410,1,0
+108,Hs,E6002E,1.340,1,0
+109,Mt,EB0026,1.290,1,0
 110,Ds,808080,1.280,1,1
 111,Rg,808080,1.210,1,1
 112,Cn,808080,1.220,1,1
-113,Nh,808080,1.500,1,1
-114,Fl,808080,1.500,1,1
-115,Mc,808080,1.500,1,1
-116,Lv,808080,1.500,1,1
-117,Ts,808080,1.500,1,1
-118,Og,808080,1.500,1,1
+113,Nh,808080,1.360,1,1
+114,Fl,808080,1.430,1,1
+115,Mc,808080,1.620,1,1
+116,Lv,808080,1.750,1,1
+117,Ts,808080,1.650,1,1
+118,Og,808080,1.570,1,1

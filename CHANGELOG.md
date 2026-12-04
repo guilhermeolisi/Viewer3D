@@ -10,6 +10,9 @@
   positions; an element color rule still wins. The element legend follows that order, and `ColorLegend` lists it.
   `CrystalAppearance.ElementOrderColors` gives the same colors per element, before any rule, so a list of atoms
   outside the scene can show them.
+- `Viewer3D.Crystal`: elements past Z 96 without a metallic radius now take the single-bond covalent radii of Pyykkö
+  and Atsumi (2009); Nh to Og change from 1.50 Å to 1.36 to 1.75 Å. `IsEstimated` is now set only for elements whose
+  color the Jmol scheme does not list.
 - `Viewer3D`: `PointCloudShapes.Build` draws a cloud of points as spheres sized and colored by one value each, with an
   optional dashed outline per point. `LineShapes.Circle` and `LineShapes.WireSphere` draw a circle and a wire sphere
   as guides that a click goes through. `MeasureShapes.Dimension` draws a dimension line with ticks across its ends.
