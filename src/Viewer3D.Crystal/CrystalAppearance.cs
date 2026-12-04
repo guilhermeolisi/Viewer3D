@@ -19,6 +19,13 @@ public enum AtomColorScheme
     /// without a group takes the element color.
     /// </summary>
     Group,
+
+    /// <summary>
+    /// One categorical color per element, in order of first appearance in the structure (the sites in order, the shares
+    /// of a shared position in order), with the sectors of shared and partly occupied positions. An element color rule
+    /// still wins. The palette has 50 distinct colors and repeats past the fiftieth element.
+    /// </summary>
+    ElementOrder,
 }
 
 /// <summary>The text of an atom label.</summary>

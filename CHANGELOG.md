@@ -5,6 +5,9 @@
 - `Viewer3D`: `ObjReader` gives a material without a diffuse color (`Kd`) the `ObjReadOptions.DefaultColor`, with the
   opacity of its `d` or `Tr`, instead of white, and warns about it. A material with a texture map (`map_Kd`,
   `map_d`) gets a warning that textures are not read.
+- `Viewer3D.Crystal`: `AtomColorScheme.ElementOrder` gives each element one categorical color by its first appearance
+  in the structure (the shares of a shared position in order), from 50 distinct colors, with the sectors of shared
+  positions; an element color rule still wins. The element legend follows that order, and `ColorLegend` lists it.
 - `Viewer3D`: `PointCloudShapes.Build` draws a cloud of points as spheres sized and colored by one value each, with an
   optional dashed outline per point. `LineShapes.Circle` and `LineShapes.WireSphere` draw a circle and a wire sphere
   as guides that a click goes through. `MeasureShapes.Dimension` draws a dimension line with ticks across its ends.

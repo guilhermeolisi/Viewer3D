@@ -206,7 +206,9 @@ rules. Each field of a style is nullable, and the most specific level that sets 
 | Polyhedra | `PolyhedronDefault`, `PolyhedronByElement`, `PolyhedronBySite`, `ByPolyhedron` | visible, face color and opacity, faces, edges, edge color and width |
 
 `ShowAtoms`, `ShowBonds`, `ShowCell` and `ShowPolyhedronCenters` switch whole groups off; `ColorScheme` colors the
-atoms by element, site or occupancy (the last two with `CrystalScene.ColorLegend`). A hidden atom takes its label and
+atoms by element, site, occupancy, group or element order (all but the first with `CrystalScene.ColorLegend`; element
+order gives each element a categorical color by its first appearance in the structure, 50 distinct colors, and keeps
+the sectors of shared positions). A hidden atom takes its label and
 its rods with it; the polyhedra it belongs to stay whole. `CrystalScene.HiddenAtomCount` counts the hidden atoms of
 the block, and `ShowAll()` makes everything visible again and keeps the colors. `RemovedBonds` leaves bonds out by
 their `CrystalBond.SourceIndex`, every image and its faded neighbor with them, and `ShowAll()` keeps them; after

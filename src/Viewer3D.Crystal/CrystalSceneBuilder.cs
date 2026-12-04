@@ -363,6 +363,8 @@ public sealed class CrystalSceneBuilder
         readonly CrystalAppearance app;
         readonly AtomStyle[] atomStyle;
         readonly Rgba?[] elementRuleColor;
+        // Only in the element order scheme: the order of each element symbol, which picks its color.
+        readonly Dictionary<string, int>? elementOrder;
         readonly PolyhedronStyle[] polyhedronStyle;
         readonly bool limits;
         double[]? bondLength;
@@ -386,6 +388,7 @@ public sealed class CrystalSceneBuilder
             atomStyle = new AtomStyle[atoms.Count];
             elementRuleColor = new Rgba?[atoms.Count];
             Dictionary<int, int> siteOrder = SiteOrder(atoms);
+            elementOrder = app.ColorScheme == AtomColorScheme.ElementOrder ? ElementOrder(atoms) : null;
             for (int i = 0; i < atoms.Count; i++)
             {
                 CrystalAtom atom = atoms[i];
@@ -456,7 +459,7 @@ public sealed class CrystalSceneBuilder
             for (int k = 0; k < list.Count; k++)
             {
                 AtomDisplacement d = list[k];
-                Rgba c = list.Count > 1 && d.Element is string element && app.ColorScheme == AtomColorScheme.Element
+                Rgba c = list.Count > 1 && d.Element is string element && ByElement
                     ? ColorOf(element)
                     : color[index];
                 result[k] = DisplacementShape.From(d.Cartesian6, scale, options.MarkerSize, c, d.Element);
@@ -476,10 +479,13 @@ public sealed class CrystalSceneBuilder
         {
             if (style.Color is not { } c)
                 return null;
-            if (app.ColorScheme == AtomColorScheme.Element && elementRuleColor[atom] == c)
+            if (ByElement && elementRuleColor[atom] == c)
                 return null;
             return c;
         }
+
+        /// <summary>The two schemes that color by element, through <see cref="ColorOf"/>, with the sectors.</summary>
+        bool ByElement => app.ColorScheme is AtomColorScheme.Element or AtomColorScheme.ElementOrder;
 
         static Rgba WithOpacity(Rgba c, double? opacity)
             => opacity is { } o && double.IsFinite(o) ? c with { A = (byte)Math.Round(c.A * Math.Clamp(o, 0, 1)) } : c;
@@ -1095,6 +1101,30 @@ public sealed class CrystalSceneBuilder
             return result;
         }
 
+        /// <summary>
+        /// Order of each element by first appearance among the atoms (the shares of a shared position in their order),
+        /// over the whole structure, so a clip or a subset of atoms never changes a color. Voids take no place.
+        /// </summary>
+        static Dictionary<string, int> ElementOrder(IReadOnlyList<CrystalAtom> atoms)
+        {
+            var result = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (CrystalAtom atom in atoms)
+            {
+                if (atom.IsVoid)
+                    continue;
+                if (atom.Shares is { Count: > 0 } shares)
+                {
+                    foreach (ElementShare share in shares)
+                        result.TryAdd(Symbol(share.Element), result.Count);
+                }
+                else
+                {
+                    result.TryAdd(Symbol(atom.Element), result.Count);
+                }
+            }
+            return result;
+        }
+
         static string SiteKey(CrystalAtom atom)
             => atom.SiteIndex >= 0 ? "#" + atom.SiteIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) : "@" + atom.Label;
 
@@ -1388,6 +1418,11 @@ public sealed class CrystalSceneBuilder
                     symbols.Add(Symbol(atom.Element));
                 }
             }
+            // In the element order scheme the legend follows the order of the colors; otherwise the atomic number.
+            if (elementOrder is not null)
+                return [.. symbols.OrderBy(s => elementOrder.TryGetValue(s, out int k) ? k : int.MaxValue)
+                    .ThenBy(s => s, StringComparer.Ordinal)
+                    .Select(s => new ElementLegendEntry(s, ColorOf(s)))];
             return [.. symbols
                 .OrderBy(s => ElementTable.TryGet(s, out ElementInfo e) ? e.Z : int.MaxValue)
                 .ThenBy(s => s, StringComparer.Ordinal)
@@ -1401,8 +1436,9 @@ public sealed class CrystalSceneBuilder
         }
 
         /// <summary>
-        /// The color of an element: the color of its appearance rule, then <see cref="CrystalSceneOptions.ElementColors"/>,
-        /// then the element table. Legend, sectors, rods and faces all take it from here.
+        /// The color of an element: the color of its appearance rule, then, in the element order scheme, the color of its
+        /// order; otherwise <see cref="CrystalSceneOptions.ElementColors"/>, then the element table. Legend, sectors, rods
+        /// and faces all take it from here.
         /// </summary>
         Rgba ColorOf(string element)
         {
@@ -1411,6 +1447,8 @@ public sealed class CrystalSceneBuilder
             {
                 return ruled;
             }
+            if (elementOrder is not null && elementOrder.TryGetValue(Symbol(element), out int order))
+                return SitePalette.ExtendedColor(order);
             IReadOnlyDictionary<string, Rgba>? custom = options.ElementColors;
             if (custom is not null)
             {
