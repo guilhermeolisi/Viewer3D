@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `Viewer3D`: `ObjReader` gives a material without a diffuse color (`Kd`) the `ObjReadOptions.DefaultColor`, with the
+  opacity of its `d` or `Tr`, instead of white, and warns about it. A material with a texture map (`map_Kd`,
+  `map_d`) gets a warning that textures are not read.
 - `Viewer3D`: `PointCloudShapes.Build` draws a cloud of points as spheres sized and colored by one value each, with an
   optional dashed outline per point. `LineShapes.Circle` and `LineShapes.WireSphere` draw a circle and a wire sphere
   as guides that a click goes through. `MeasureShapes.Dimension` draws a dimension line with ticks across its ends.

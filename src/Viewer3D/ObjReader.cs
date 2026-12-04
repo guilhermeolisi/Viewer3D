@@ -6,8 +6,9 @@ namespace Viewer3D;
 /// <summary>
 /// Reads triangle meshes from Wavefront OBJ files: vertices (<c>v</c>), normals (<c>vn</c>), faces (<c>f</c>, any
 /// polygon, split into a fan of triangles), negative (relative) indices, the <c>v/vt/vn</c> corner forms, and materials
-/// (<c>mtllib</c>, <c>usemtl</c>) with their diffuse color (<c>Kd</c>) and opacity (<c>d</c> or <c>Tr</c>). Texture
-/// coordinates, groups, smoothing groups, lines, points and curves are accepted and ignored. Normals only orient the
+/// (<c>mtllib</c>, <c>usemtl</c>) with their diffuse color (<c>Kd</c>) and opacity (<c>d</c> or <c>Tr</c>); a material
+/// without <c>Kd</c> takes <see cref="ObjReadOptions.DefaultColor"/> with its own opacity, and texture maps are not read
+/// (both with a warning). Texture coordinates, groups, smoothing groups, lines, points and curves are accepted and ignored. Normals only orient the
 /// winding of each triangle: the faces are shaded flat. Concave polygons are split as a fan, as most viewers do.
 /// </summary>
 /// <remarks>
@@ -282,12 +283,31 @@ public static class ObjReader
             Vector3 diffuse = Vector3.One;
             float alpha = 1;
             bool hasD = false;
+            bool hasKd = false;
+            bool warnedMapKd = false;
+            bool warnedMapD = false;
             long read = 0;
             int number = 0;
             void Close()
             {
-                if (name != null)
+                if (name == null)
+                    return;
+                if (hasKd)
+                {
                     materials[name] = new Rgba(ToByte(diffuse.X), ToByte(diffuse.Y), ToByte(diffuse.Z), ToByte(alpha));
+                    return;
+                }
+                // No diffuse color: the default color, with the opacity the material gives.
+                Rgba fallback = options.DefaultColor;
+                materials[name] = new Rgba(fallback.R, fallback.G, fallback.B, hasD || alpha != 1 ? ToByte(alpha) : fallback.A);
+                warnings.Add($"Material '{name}' has no diffuse color (Kd); its faces use the default color.");
+            }
+            void TextureWarning(string keyword, ref bool warned)
+            {
+                if (warned || name == null)
+                    return;
+                warned = true;
+                warnings.Add($"Material '{name}' uses a texture ({keyword}); textures are not read.");
             }
             string? line;
             while ((line = reader.ReadLine()) != null)
@@ -310,10 +330,22 @@ public static class ObjReader
                         diffuse = Vector3.One;
                         alpha = 1;
                         hasD = false;
+                        hasKd = false;
+                        warnedMapKd = false;
+                        warnedMapD = false;
+                        break;
+                    case "map_Kd":
+                        TextureWarning("map_Kd", ref warnedMapKd);
+                        break;
+                    case "map_d":
+                        TextureWarning("map_d", ref warnedMapD);
                         break;
                     case "Kd":
                         if (ReadFloat(ref rest, out float r) && ReadFloat(ref rest, out float g) && ReadFloat(ref rest, out float b))
+                        {
                             diffuse = new Vector3(r, g, b);
+                            hasKd = true;
+                        }
                         else
                             warnings.Add($"The material file '{file}', line {number}: the color was not read.");
                         break;

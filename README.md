@@ -234,8 +234,10 @@ viewer.Camera!.Frame(viewer.Scene);
 It reads vertices, normals, faces of any polygon (split as a fan of triangles), negative indices and the `v/vt/vn`
 corner forms, and the materials of `mtllib`/`usemtl` with their diffuse color (`Kd`) and opacity (`d`, or `Tr`). Each
 material becomes one double-sided `MeshItem`, shaded flat with the key light; normals only orient the winding of the
-triangles. Texture coordinates, groups, lines and curves are accepted and ignored. `ObjModel.Warnings` lists what was
-read with a fallback, such as a material file that was not found.
+triangles. Texture coordinates, groups, lines and curves are accepted and ignored. A material without `Kd` takes
+`ObjReadOptions.DefaultColor`, with the opacity of its `d` or `Tr`; texture maps (`map_Kd`, `map_d`) are not read.
+`ObjModel.Warnings` lists what was read with a fallback, such as a material file that was not found, a material with
+no diffuse color, or a texture that was not read.
 
 The file is treated as untrusted input. `ObjReadOptions` bounds the read: 100,000 triangles by default, 300,000
 vertices (three per triangle, so an export with separate vertices for each face fits) and 64 MB. A model over a limit,
