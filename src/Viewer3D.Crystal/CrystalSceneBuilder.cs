@@ -310,6 +310,37 @@ public sealed class CrystalSceneBuilder
     /// <summary>An atom reduced to [0, 1): its position and the translation the reduction took off.</summary>
     internal readonly record struct Reduced(double X, double Y, double Z, LatticeShift Floor);
 
+    /// <summary>The symbol of an element in the element table, normalized; an element the table lacks stays as given.</summary>
+    internal static string ElementSymbol(string element)
+    {
+        string normalized = ElementTable.Normalize(element);
+        return ElementTable.TryGet(normalized, out _) ? normalized : element;
+    }
+
+    /// <summary>
+    /// Order of each element by first appearance among the atoms (the shares of a shared position in their order),
+    /// over the whole structure, so a clip or a subset of atoms never changes a color. Voids take no place.
+    /// </summary>
+    internal static Dictionary<string, int> ElementOrder(IReadOnlyList<CrystalAtom> atoms)
+    {
+        var result = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (CrystalAtom atom in atoms)
+        {
+            if (atom.IsVoid)
+                continue;
+            if (atom.Shares is { Count: > 0 } shares)
+            {
+                foreach (ElementShare share in shares)
+                    result.TryAdd(ElementSymbol(share.Element), result.Count);
+            }
+            else
+            {
+                result.TryAdd(ElementSymbol(atom.Element), result.Count);
+            }
+        }
+        return result;
+    }
+
     /// <summary>The element with the largest share of the site; the atom's own element without shares.</summary>
     internal static string MainElement(CrystalAtom atom)
     {
@@ -1101,30 +1132,6 @@ public sealed class CrystalSceneBuilder
             return result;
         }
 
-        /// <summary>
-        /// Order of each element by first appearance among the atoms (the shares of a shared position in their order),
-        /// over the whole structure, so a clip or a subset of atoms never changes a color. Voids take no place.
-        /// </summary>
-        static Dictionary<string, int> ElementOrder(IReadOnlyList<CrystalAtom> atoms)
-        {
-            var result = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (CrystalAtom atom in atoms)
-            {
-                if (atom.IsVoid)
-                    continue;
-                if (atom.Shares is { Count: > 0 } shares)
-                {
-                    foreach (ElementShare share in shares)
-                        result.TryAdd(Symbol(share.Element), result.Count);
-                }
-                else
-                {
-                    result.TryAdd(Symbol(atom.Element), result.Count);
-                }
-            }
-            return result;
-        }
-
         static string SiteKey(CrystalAtom atom)
             => atom.SiteIndex >= 0 ? "#" + atom.SiteIndex.ToString(System.Globalization.CultureInfo.InvariantCulture) : "@" + atom.Label;
 
@@ -1429,11 +1436,7 @@ public sealed class CrystalSceneBuilder
                 .Select(s => new ElementLegendEntry(s, ColorOf(s)))];
         }
 
-        static string Symbol(string element)
-        {
-            string normalized = ElementTable.Normalize(element);
-            return ElementTable.TryGet(normalized, out _) ? normalized : element;
-        }
+        static string Symbol(string element) => ElementSymbol(element);
 
         /// <summary>
         /// The color of an element: the color of its appearance rule, then, in the element order scheme, the color of its

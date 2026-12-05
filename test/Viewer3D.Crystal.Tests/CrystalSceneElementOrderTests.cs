@@ -141,6 +141,32 @@ public class CrystalSceneElementOrderTests
     }
 
     [Fact]
+    public void ElementOrderColors_GiveTheColorsOfTheScene_ForAListOfAtomRows()
+    {
+        // Fe alone, then a site shared by Mn and Co, then a void that takes no place.
+        var atoms = new[]
+        {
+            new CrystalAtom("Fe1", "Fe", 0.1, 0.5, 0.5) { SiteIndex = 0, SourceIndex = 0 },
+            new CrystalAtom("M2", "Mn", 0.4, 0.5, 0.5)
+            {
+                SiteIndex = 1,
+                SourceIndex = 1,
+                Shares = [new ElementShare("Mn", 0.7), new ElementShare("Co", 0.3)],
+            },
+            new CrystalAtom("V1", "Xe", 0.8, 0.5, 0.5) { SiteIndex = 2, SourceIndex = 2, IsVoid = true },
+        };
+        var s = new CrystalStructure(new CrystalCell(10, 10, 10, 90, 90, 90), atoms, []);
+
+        IReadOnlyDictionary<string, Rgba> colors = CrystalAppearance.ElementOrderColors(s.Atoms);
+        CrystalScene scene = Builder.Build(s, Plain, ByOrder);
+
+        Assert.Equal(new HashSet<string> { "Fe", "Mn", "Co" }, colors.Keys.ToHashSet());
+        Assert.Equal(First, colors["Fe"]);
+        Assert.Equal(Second, colors["Mn"]);
+        Assert.All(scene.Legend, e => Assert.Equal(e.Color, colors[e.Element]));
+    }
+
+    [Fact]
     public void ElementAndSiteSchemes_AreUnchanged()
     {
         CrystalStructure s = Fixtures.Fluorite();

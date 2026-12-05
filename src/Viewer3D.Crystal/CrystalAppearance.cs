@@ -272,6 +272,18 @@ public sealed record CrystalAppearance
     }
 
     /// <summary>
+    /// The colors of <see cref="AtomColorScheme.ElementOrder"/> before any rule: each element of <paramref name="atoms"/>,
+    /// by first appearance (the shares of a shared position in their order, voids left out), with its categorical color.
+    /// The scene paints and the legend lists these colors, unless a <see cref="ByElement"/> rule gives the element
+    /// another; a list of atom rows can show the same ones.
+    /// </summary>
+    public static IReadOnlyDictionary<string, Rgba> ElementOrderColors(IReadOnlyList<CrystalAtom> atoms)
+    {
+        ArgumentNullException.ThrowIfNull(atoms);
+        return CrystalSceneBuilder.ElementOrder(atoms).ToDictionary(p => p.Key, p => SitePalette.ExtendedColor(p.Value), StringComparer.Ordinal);
+    }
+
+    /// <summary>
     /// The style of atom <paramref name="atom"/>, of its image at <paramref name="offset"/> when given, from the rules
     /// in order.
     /// </summary>
