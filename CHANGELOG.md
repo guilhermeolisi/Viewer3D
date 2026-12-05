@@ -8,6 +8,8 @@
 - `Viewer3D.Crystal`: `AtomColorScheme.ElementOrder` gives each element one categorical color by its first appearance
   in the structure (the shares of a shared position in order), from 50 distinct colors, with the sectors of shared
   positions; an element color rule still wins. The element legend follows that order, and `ColorLegend` lists it.
+  `CrystalAppearance.ElementOrderColors` gives the same colors per element, before any rule, so a list of atoms
+  outside the scene can show them.
 - `Viewer3D`: `PointCloudShapes.Build` draws a cloud of points as spheres sized and colored by one value each, with an
   optional dashed outline per point. `LineShapes.Circle` and `LineShapes.WireSphere` draw a circle and a wire sphere
   as guides that a click goes through. `MeasureShapes.Dimension` draws a dimension line with ticks across its ends.
